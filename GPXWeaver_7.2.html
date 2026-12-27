@@ -1391,6 +1391,9 @@
                 if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
                     throw new Error('Invalid GPX format - malformed XML');
                 }
+
+                // Leave the active track's name and boundaries intact if there's nothing to load.
+                if (!xmlDoc.querySelector('trk trkpt')) return [];
             
             // Extract header
             const firstTrkptIndex = gpxText.indexOf('<trkpt');
@@ -2790,14 +2793,15 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 const gpxText = e.target.result;
-                originalTrackpoints = parseGPX(gpxText);
+                const points = parseGPX(gpxText);
                 
-                if (originalTrackpoints.length === 0) {
+                if (points.length === 0) {
                     hideLoading();
                     showToast('No trackpoints found');
                     return;
                 }
                 
+                originalTrackpoints = points;
                 showLoading(`Processing ${originalTrackpoints.length.toLocaleString()} points...`);
                 
                 // Auto-simplify if too many points
